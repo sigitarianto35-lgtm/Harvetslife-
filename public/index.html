@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>HARVESTLIFE</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Segoe UI,Arial;background:#87ceeb}
+button,input,select{font:inherit}.hud{position:fixed;z-index:10;background:#3e2723dd;color:white;border:2px solid #d7ccc8;border-radius:14px;padding:9px 12px}
+#hud1{top:10px;left:10px}#hud2{top:10px;right:10px;text-align:right}
+.bar{width:160px;height:14px;background:#4e342e;border-radius:8px;overflow:hidden;border:1px solid white}.fill{height:100%;width:100%;background:#4caf50}
+#actions{position:fixed;z-index:10;right:18px;bottom:22px;display:flex;align-items:flex-end;gap:9px;max-width:230px;flex-wrap:wrap;justify-content:flex-end}
+#socialActions{position:fixed;z-index:16;left:12px;bottom:155px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:170px}
+.socialBtn{min-width:112px;min-height:44px;padding:9px 12px;border:2px solid #fff;border-radius:14px;color:#fff;font-weight:800;background:#3949ab;box-shadow:0 3px 9px #0005;font-size:13px}
+#houseDoorBtn{display:none;padding:10px 12px;border:2px solid white;border-radius:14px;background:#6d4c41;color:white;font-weight:900;box-shadow:0 4px 12px #0005;font-size:13px}
+.act{min-width:64px;height:64px;padding:7px 10px;border-radius:18px;border:2px solid white;color:white;font-weight:800;background:#4caf50;box-shadow:0 3px 8px #0004}
+#toolAction{min-width:92px;height:76px;background:#ef8f24;border-radius:18px;font-size:13px}
+.slot.equipped{border:3px solid #ffeb3b;background:#8bc34a66;box-shadow:0 0 0 2px #fff}
+#joystick{position:fixed;z-index:10;left:20px;bottom:25px;width:115px;height:115px;border:2px solid #ffffff99;border-radius:50%;background:#ffffff33}
+#knob{position:absolute;width:48px;height:48px;left:31px;top:31px;border-radius:50%;background:#fff}
+#opening{position:fixed;inset:0;z-index:100;background:#173b1c;display:flex;align-items:center;justify-content:flex-end;padding:clamp(14px,4vw,48px);color:white;overflow:auto;transition:opacity .35s ease,transform .35s ease}#opening::before{content:'';position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(0,0,0,.02) 20%,rgba(0,0,0,.18) 55%,rgba(0,0,0,.62) 100%),url('/assets/harvestlife-opening.png');background-size:cover;background-position:center;filter:saturate(1.06)}#opening.hidden{opacity:0;transform:scale(1.02);pointer-events:none}#startCard,#charCard,#loginCard,#infoCard,#exitCard,#settingsCard{position:relative;z-index:2;width:min(92%,460px);margin:0;background:rgba(255,248,225,.95);box-shadow:0 14px 45px rgba(0,0,0,.35);backdrop-filter:blur(4px)}.menuTitle{font-size:clamp(30px,6vw,48px);margin:0 0 4px;text-shadow:0 3px 10px rgba(0,0,0,.35)}.menuSub{margin:0 0 18px;color:#5d4037;font-weight:700}.menuBtn{width:100%;padding:13px 15px;border:0;border-radius:13px;margin:6px 0;font-weight:800;color:white;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .12s,filter .12s}.menuBtn:hover{filter:brightness(1.05)}.menuBtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}.green{background:#43a047}.orange{background:#f9a825}.blue{background:#1e88e5}.purple{background:#8e44ad}.red{background:#e53935}.brown{background:#795548}.smallBtn{padding:10px 14px;border:0;border-radius:10px;background:#6d4c41;color:#fff;font-weight:700}.panelText{max-height:58vh;overflow:auto;text-align:left;color:#3e2723;line-height:1.55}.loginHint{font-size:12px;color:#6d4c41;text-align:left;margin:4px 0 8px}.disabledBtn{opacity:.55;cursor:not-allowed}
+.card{width:min(92%,420px);background:#fff8e1;color:#3e2723;border:4px solid #6d4c41;border-radius:20px;padding:24px;text-align:center}
+.card input,.card select{width:100%;padding:11px;margin:6px 0;border:2px solid #8d6e63;border-radius:10px}
+.primary{width:100%;padding:12px;border:0;border-radius:12px;background:#43a047;color:white;font-weight:bold}
+#map{display:none;position:fixed;z-index:50;inset:7%;background:#eef7df;border:4px solid #5d4037;border-radius:18px;padding:14px;color:#263238}
+#mapCanvas{width:100%;height:calc(100% - 50px);background:#a5d66a;border-radius:12px}
+#inventory{display:none;position:fixed;z-index:60;inset:10%;background:#173b1cdd;color:white;border:3px solid #8bc34a;border-radius:18px;padding:15px}
+.slot{display:inline-flex;width:58px;height:58px;margin:4px;background:#ffffff22;border:2px solid #ffffff55;border-radius:8px;align-items:center;justify-content:center;font-size:28px;position:relative}
+
+#loadingScreen{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;background:#0b2b16;color:#fff;overflow:hidden;opacity:0;transition:opacity .35s ease}#loadingScreen.show{display:flex;opacity:1}#loadingScreen.hide{opacity:0}.loadingBg{position:absolute;inset:0;background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.35)),url('/assets/harvestlife-loading.png');background-size:cover;background-position:center}.loadingPanel{position:relative;z-index:2;width:min(88%,680px);text-align:center;padding:24px 28px;border-radius:24px;background:rgba(54,36,22,.45);backdrop-filter:blur(5px)}.loadingClock{font-size:70px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));animation:clockPulse 1s infinite}.loadingTitle{font-size:clamp(28px,6vw,52px);font-weight:1000;text-shadow:0 4px 10px rgba(0,0,0,.5);margin:8px 0}.loadingSub{font-weight:800;font-size:clamp(14px,3vw,22px);text-shadow:0 2px 6px rgba(0,0,0,.5)}.loadingBar{height:22px;background:#4e342e;border:3px solid #fff;border-radius:15px;overflow:hidden;margin:18px auto 10px;max-width:540px;box-shadow:0 4px 12px rgba(0,0,0,.35)}.loadingFill{height:100%;width:0;background:linear-gradient(90deg,#66bb6a,#cddc39,#66bb6a);transition:width .15s linear}.loadingHint{font-size:13px;font-weight:700;text-shadow:0 2px 5px rgba(0,0,0,.5)}@keyframes clockPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+</style>
+</head>
+<body>
+<div id="opening">
+  <div class="card" id="startCard">
+    <div style="font-size:44px">🌾🚜🏡</div><h1 class="menuTitle">HARVESTLIFE</h1>
+    <p class="menuSub">Farming & Life Simulator Online</p>
+    <button class="menuBtn green" id="loginBtn">🔐 LOGIN AKUN</button>
+    <button class="menuBtn orange" id="continueBtn" style="display:none">▶ LANJUTKAN PERMAINAN</button>
+    <button class="menuBtn green" id="start">🌱 MULAI BARU</button>
+    <button class="menuBtn brown" id="producerPreviewBtn" style="display:none">👁️ MODE PRODUSER — LIHAT GAME</button>
+    <button class="menuBtn blue" id="producerDataBtn" style="display:none">📊 KONSOL DATA PEMAIN</button>
+    <div style="margin-top:8px;padding:10px;border:1px solid #c8ad7f;border-radius:12px;background:#fff3d5;color:#5d4037"><b>🔑 AKSES KHUSUS PEMBUAT</b><div id="producerGoogleStatus" style="font-size:12px;margin:5px 0">Login dengan akun Google produser untuk membuka Mode Produser.</div><div id="producerGoogleButton"></div></div>
+    <button class="menuBtn blue" id="settingsBtn">⚙️ PENGATURAN</button>
+    <button class="menuBtn purple" id="infoBtn">ℹ️ INFO GAME</button>
+    <button class="menuBtn red" id="exitBtn">🚪 KELUAR</button>
+    <div style="margin-top:12px;font-size:12px;color:#6d4c41;font-weight:700">Mari bertani, bangun desa, raih kesuksesan bersama!</div>
+  </div>
+  <div class="card" id="loginCard" style="display:none">
+    <h2>🔐 LOGIN AKUN HARVESTLIFE</h2>
+    <p class="loginHint">Gunakan Gmail pemain dan buat sandi khusus untuk game. Akun ini tersimpan di perangkat untuk versi offline/prototipe.</p>
+    <input id="loginGmail" type="email" autocomplete="username" placeholder="Gmail pemain (contoh: nama@gmail.com)">
+    <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Sandi game minimal 6 karakter">
+    <input id="registerPasswordConfirm" type="password" autocomplete="new-password" placeholder="Ulangi sandi saat membuat akun" style="display:none">
+    <button class="menuBtn green" id="loginSubmit">🔓 MASUK</button>
+    <button class="menuBtn purple" id="registerSubmit">🆕 BUAT AKUN</button>
+    <button class="smallBtn" id="loginBack">↩ Kembali</button>
+  </div>
+  <div class="card" id="charCard" style="display:none">
+    <h2>🧑‍🌾 BUAT KARAKTER PETANI</h2>
+    <input id="nama" maxlength="16" placeholder="Nama karakter (unik)">
+    <select id="gender"><option value="PRIA">👨 Pria</option><option value="WANITA">👩 Wanita</option></select>
+    <select id="baju"><option value="0x1976d2">🔵 Biru</option><option value="0xd32f2f">🔴 Merah</option><option value="0x388e3c">🟢 Hijau</option><option value="0xf57c00">🟠 Oranye</option></select>
+    <button class="primary" id="enter">🚀 MASUK KE DESA HARAPAN</button>
+    <button class="smallBtn" id="charBack">↩ Kembali</button>
+  </div>
+  <div class="card" id="infoCard" style="display:none">
+    <h2>🌾 TENTANG HARVESTLIFE</h2>
+    <div class="panelText">
+      <p style="font-size:18px;font-weight:900;color:#2e7d32;text-align:center">🌾 SELAMAT DATANG DI DESA HARAPAN 🌾</p>
+      <p><b>HARVESTLIFE</b> adalah perjalanan farming & life simulator online. Di sini kamu bukan sekadar menanam—kamu membangun kebun, mengembangkan kehidupan, dan menentukan masa depanmu sendiri.</p>
+      <p>🌱 <b>Mulai dari nol:</b> olah lahan, pilih benih, tanam, siram, beri pupuk, tunggu pertumbuhan, lalu panen dengan kualitas terbaik.</p>
+      <p>☀️🌧️ <b>Ikuti ritme alam:</b> hari dimulai terang/panas dan hujan turun dua kali sehari untuk membantu penyiraman tanaman.</p>
+      <p>🪙 <b>Bangun usaha:</b> jual hasil panen, kumpulkan <b>HC (HARVEST COIN)</b>, lalu gunakan hasilnya untuk meningkatkan alat dan mengembangkan kehidupanmu.</p>
+      <p>🔨 <b>Naikkan kemampuan alat:</b> upgrade alat pertanian untuk mendapatkan jangkauan, kapasitas air, efisiensi stamina, kecepatan, dan hasil panen yang lebih baik.</p>
+      <p>🏡 <b>Bangun kehidupanmu:</b> kembangkan rumah, furnitur, lahan, level petani, dan berbagai fasilitas yang tersedia di Desa Harapan.</p>
+      <p>🤝 <b>Temui NPC penting:</b> Pak Jaja, Mbak Sari, Pak Budi, Bu Tani, Pak Darto, Bu Rina, dan Pak Anton memiliki peran berbeda untuk membantu perjalananmu.</p>
+      <div style="margin:14px 0;padding:12px;border-radius:14px;background:linear-gradient(135deg,#e8f5e9,#fff8e1);border:2px solid #a5d6a7;text-align:center">
+        <div style="font-size:12px;font-weight:800;color:#6d4c41;letter-spacing:1px">DIPRODUKSI DENGAN PENUH SEMANGAT</div>
+        <div style="font-size:24px;font-weight:1000;color:#2e7d32;margin:3px 0">🌾 MAS JAWA 🌾</div>
+        <div style="font-size:12px;color:#5d4037">“Terima kasih sudah memainkan game ini. Terima kasih atas suportnya.”</div>
+      </div>
+      <p style="font-weight:900;color:#2e7d32;text-align:center">🎯 MISI BESARMU</p>
+      <p style="text-align:center">Bangun pertanian yang sukses, tingkatkan kemampuanmu, nikmati setiap musim, dan jadikan <b>Desa Harapan</b> rumah bagi perjalananmu di HARVESTLIFE.<br><br><b>Mas Jawa — Produser HARVESTLIFE</b><br>Terima kasih sudah memainkan game ini. Terima kasih atas suportnya! ❤️</p>
+      <p style="font-weight:800;color:#795548;text-align:center">🌱 Setiap benih punya cerita. Setiap panen punya hasil. Setiap langkah adalah bagian dari perjalananmu.</p>
+    </div>
+    <button class="smallBtn" id="infoBack">↩ Kembali</button>
+  </div>
+  <div class="card" id="settingsCard" style="display:none">
+    <h2>⚙️ PENGATURAN</h2>
+    <div class="panelText"><p>Menu pengaturan sedang disiapkan.</p><p>Fitur seperti audio, kualitas grafis, kontrol, bahasa, dan notifikasi akan ditempatkan di sini pada tahap berikutnya.</p></div>
+    <button class="smallBtn" id="settingsBack">↩ Kembali</button>
+  </div>
+  <div class="card" id="exitCard" style="display:none">
+    <h2>👋 SAMPAI JUMPA!</h2>
+    <div class="panelText" style="text-align:center"><p><b>Terima kasih sudah bermain HARVESTLIFE.</b></p><p>Jangan lupa kembali ke Desa Harapan. Kebunmu, petualanganmu, dan perjalananmu masih menunggu. 🌾🏡</p><p>Semoga harimu menyenangkan, Petani!</p></div>
+    <button class="menuBtn green" id="exitBack">🌱 KEMBALI KE HARVESTLIFE</button>
+  </div>
+</div>
+
+<div class="hud" id="hud1">
+  <b id="hnama">Petani Baru</b>
+  <div class="bar"><div class="fill" id="staminaFill"></div></div>
+  Stamina: <b id="stamina">100</b>/100<br>
+  🪙 <b id="coin">1000</b> HC<br>
+  💧 <b id="water">15</b>/<b id="waterCap">15</b>
+</div>
+<div class="hud" id="hud2">
+  <b id="clock">06:00</b><br><span id="date">Memuat...</span><br><span id="weather">☀️ Cerah</span><br><span id="farmLevel">🌱 Lv 1 · EXP 0/100</span><br>
+  <button id="saveBtn">💾 Simpan</button> <button id="loadBtn">📂 Muat</button><br><button id="exportBtn">⬇️ Export</button> <button id="importBtn">⬆️ Import</button><input id="importFile" type="file" accept="application/json" style="display:none"><br><button id="mapBtn">🗺️ Buka Map</button>
+</div>
+
+<div id="producerDataPanel" style="display:none;position:fixed;z-index:260;inset:3%;overflow:auto;background:#fff8e1;color:#3e2723;border:4px solid #6d4c41;border-radius:18px;padding:16px;box-shadow:0 12px 40px #0008">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2 style="margin:4px 0">📊 KONSOL DATA PEMAIN — PAPAH DINO</h2><button id="closeProducerData" class="smallBtn">✖ Tutup</button></div>
+  <p style="font-size:13px">Mode hanya-baca. Tidak ada tombol untuk mengubah atau menghapus karakter pemain.</p>
+  <div id="producerDataStatus" style="padding:10px;background:#fff3cd;border-radius:10px;margin:10px 0">Memuat data...</div>
+  <h3>🟢 Pemain sedang online <span id="producerOnlineCount">0</span></h3><div id="producerOnlineList" style="overflow:auto"></div>
+  <h3>💾 Save data pemain di server <button id="refreshProducerData" class="smallBtn">↻ Perbarui</button> <button id="downloadProducerBackup" class="smallBtn">⬇️ Backup JSON</button></h3><div id="producerSavedList" style="overflow:auto"></div><div id="producerSaveDetail" style="display:none;margin-top:12px;padding:12px;background:#f1f8e9;border:1px solid #a5d6a7;border-radius:10px"></div>
+  <p style="font-size:12px;color:#795548">Catatan: save online aktif setelah database MySQL dan SESSION_SECRET dikonfigurasi. Akun lokal lama perlu login pertama dari perangkat asal agar save lokal dapat dimigrasikan. Tanpa database, progres tetap di perangkat pemain dan tidak terlihat di sini. Data contoh tidak ditampilkan.</p>
+</div>
+<div id="producerPreviewBar" style="display:none;position:fixed;z-index:120;top:12px;left:50%;transform:translateX(-50%);background:#263238ee;color:#fff;padding:10px 14px;border:2px solid #ffca28;border-radius:14px;font-weight:800;box-shadow:0 4px 14px #0006">👁️ MODE PRODUSER / PRATINJAU <button id="exitProducerPreview" style="margin-left:8px;border:0;border-radius:8px;padding:7px 10px;font-weight:800;background:#e53935;color:white">Keluar</button></div>
+<div id="joystick"><div id="knob"></div></div>
+<div id="actions">
+  <button class="act" id="toolAction">⛏️<br>Cangkul</button>
+  <button class="act" id="bag">🎒<br>Tas</button>
+  <button class="act" id="house">🏡<br>Kavling</button>
+</div>
+<div id="socialActions" aria-label="Interaksi sosial dan rumah">
+  <button id="houseDoorBtn">🏠 Masuk Rumah</button>
+  <button class="socialBtn" id="chat">💬 Sapa Pemain</button>
+</div>
+<div id="farmInfo" style="position:fixed;z-index:11;left:50%;top:78px;transform:translateX(-50%);background:#fff8e1dd;color:#3e2723;padding:7px 12px;border-radius:12px;font-weight:700;text-align:center">🎒 Pilih alat atau barang dari Tas. Tombol aksi akan mengikuti barang yang sedang digunakan.</div>
+<div id="actionHint" style="position:fixed;z-index:11;left:50%;bottom:20px;transform:translateX(-50%);background:#3e2723dd;color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none">Pilih alat dari Tas untuk mulai bekerja</div>
+
+<div id="map">
+  <button id="closeMap">✖ Tutup</button>
+  <h3>🗺️ HARVESTLIFE — 600 × 600</h3>
+  <canvas id="mapCanvas"></canvas>
+  <div>🔴 Anda &nbsp; 🟩 Kosong &nbsp; 🟥 Terisi &nbsp; 🟠 Jaja &nbsp; 🟣 Sari &nbsp; 🔨 Budi &nbsp; 🌱 Tani &nbsp; 🏪 Darto &nbsp; 🏠 Rina &nbsp; 🚚 Anton &nbsp; 🟦 Sungai</div>
+</div>
+
+<div id="inventory">
+  <button id="closeBag">↩ Tutup</button>
+  <h3>🎒 TAS <span id="bagCount">5</span>/30</h3>
+  <div id="slots"></div>
+  <hr><b>🌱 Pilih Benih</b><div id="seedChoices" style="margin:8px 0"></div><div id="itemInfo">Pilih item untuk melihat informasi lengkap.</div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="game.js"></script>
+<script>
+(async function setupProducerGoogle(){
+  const status=document.getElementById('producerGoogleStatus');
+  try {
+    const cfg=await fetch('/api/config').then(r=>r.json());
+    if(!cfg.googleClientId){status.textContent='Belum aktif: GOOGLE_CLIENT_ID belum diisi pada server.';return;}
+    const waitForGoogle=()=>new Promise((resolve,reject)=>{let n=0;const t=setInterval(()=>{if(window.google?.accounts?.id){clearInterval(t);resolve()}else if(++n>100){clearInterval(t);reject(new Error('Google Identity Services gagal dimuat'))}},100)});
+    await waitForGoogle();
+    google.accounts.id.initialize({client_id:cfg.googleClientId,callback:async response=>{
+      status.textContent='Memeriksa akun produser...';
+      try{
+        const r=await fetch('/api/producer/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential:response.credential})});
+        const data=await r.json();
+        if(!r.ok||!data.authorized){status.textContent='Akun Google ini bukan akun produser HARVESTLIFE.';alert('Akses produser ditolak. Gunakan akun Google pembuat game.');return;}
+        window.harvestlifeProducerCredential=response.credential;
+        document.getElementById('producerPreviewBtn').style.display='block';
+        document.getElementById('producerDataBtn').style.display='block';
+        status.textContent='Terverifikasi sebagai produser: '+data.email+' — Mode Produser terbuka.';
+      }catch(e){status.textContent='Verifikasi gagal. Periksa koneksi dan konfigurasi server.';}
+    }});
+    google.accounts.id.renderButton(document.getElementById('producerGoogleButton'),{theme:'filled_blue',size:'large',text:'signin_with',shape:'pill',width:280});
+    const panel=document.getElementById('producerDataPanel');
+    const esc=v=>String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    async function loadProducerData(){
+      const statusBox=document.getElementById('producerDataStatus');
+      statusBox.textContent='Mengambil data langsung dari server...';
+      try{
+        const response=await fetch('/api/producer/players',{headers:{Authorization:'Bearer '+(window.harvestlifeProducerCredential||'')}});
+        const data=await response.json();
+        if(!response.ok||!data.authorized)throw new Error(data.message||'Akses produser ditolak. Silakan login Google kembali.');
+        document.getElementById('producerOnlineCount').textContent=data.totalOnline;
+        document.getElementById('producerOnlineList').innerHTML=data.online.length?'<table style="width:100%;border-collapse:collapse"><tr><th align="left">Nama</th><th>HC</th><th>Stamina</th><th>Posisi</th><th>Kavling</th></tr>'+data.online.map(p=>'<tr><td>'+esc(p.nama)+'</td><td align="center">'+esc(p.koin)+'</td><td align="center">'+esc(p.stamina)+'</td><td align="center">'+esc(p.x+', '+p.z)+'</td><td align="center">'+esc(p.kavlingId||'-')+'</td></tr>').join('')+'</table>':'<p>Belum ada pemain yang sedang online.</p>';
+        document.getElementById('producerSavedList').innerHTML=data.saved.length?'<table style="width:100%;border-collapse:collapse"><tr><th align="left">Nama karakter</th><th>Level</th><th>Panen</th><th>Barang</th><th>Petak</th><th>Furnitur</th><th>HC</th><th>Waktu save</th><th></th></tr>'+data.saved.map(p=>'<tr><td>'+esc(p.nama)+'</td><td align="center">'+esc(p.levelKebun??'-')+'</td><td align="center">'+esc(p.totalPanen??'-')+'</td><td align="center">'+esc(p.jumlahSlotBarang)+'</td><td align="center">'+esc(p.jumlahPetak)+'</td><td align="center">'+esc(p.jumlahFurnitur)+'</td><td align="center">'+esc(p.koin)+'</td><td>'+esc(p.disimpanPada||'Belum ada save')+'</td><td><button class="smallBtn producerSaveDetailBtn" data-id="'+esc(p.id)+'">Detail</button></td></tr>').join('')+'</table>':'<p>Belum ada save pemain yang tersimpan di database server.</p>';
+        document.querySelectorAll('.producerSaveDetailBtn').forEach(btn=>btn.addEventListener('click',()=>showProducerSaveDetail(btn.dataset.id)));
+        statusBox.textContent=data.databaseMessage+' '+(data.databaseConfigured?'Database: terdeteksi.':'Database: belum terhubung.');
+      }catch(error){statusBox.textContent='Gagal memuat data: '+error.message;}
+    }
+    async function showProducerSaveDetail(id){
+      const box=document.getElementById('producerSaveDetail');box.style.display='block';box.textContent='Membaca detail save...';
+      try{const r=await fetch('/api/producer/players/'+encodeURIComponent(id)+'/save',{headers:{Authorization:'Bearer '+(window.harvestlifeProducerCredential||'')}});const d=await r.json();if(!r.ok)throw new Error(d.message||'Tidak dapat membaca save');const save=d.save||{};const inv=Array.isArray(save.inventory)?save.inventory:[];const plots=Array.isArray(save.farm?.plots)?save.farm.plots:[];const furniture=Array.isArray(save.npcState?.houseFurniture)?save.npcState.houseFurniture:[];box.innerHTML='<b>Detail: '+esc(d.nama)+'</b><p>Disimpan: '+esc(d.disimpanPada||'Belum ada save')+'</p><b>Isi tas</b><ul>'+inv.map(it=>'<li>'+esc(it.name||it.id)+' × '+esc(it.qty??it.jumlah??1)+'</li>').join('')+'</ul><b>Petak pertanian</b><ul>'+plots.map(it=>'<li>Petak '+esc(it.id)+' — '+esc(it.status)+' — '+esc(it.crop?.name||it.crop?.id||'kosong')+'</li>').join('')+'</ul><b>Furnitur rumah</b><p>'+esc(furniture.length?furniture.join(', '):'Belum ada furnitur tercatat')+'</p>'}catch(e){box.textContent='Gagal membaca detail: '+e.message}
+    }
+    document.getElementById('producerDataBtn').addEventListener('click',()=>{panel.style.display='block';loadProducerData()});
+    document.getElementById('refreshProducerData').addEventListener('click',loadProducerData);
+    document.getElementById('downloadProducerBackup').addEventListener('click',async()=>{
+      const btn=document.getElementById('downloadProducerBackup');btn.disabled=true;
+      try{const r=await fetch('/api/producer/backup',{headers:{Authorization:'Bearer '+(window.harvestlifeProducerCredential||'')}});if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.message||'Backup tidak tersedia')}
+        const blob=await r.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='HARVESTLIFE_BACKUP.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+      }catch(e){alert('Gagal mengunduh backup: '+e.message)}finally{btn.disabled=false}
+    });
+    document.getElementById('closeProducerData').addEventListener('click',()=>panel.style.display='none');
+    window.refreshProducerData=loadProducerData;
+  }catch(e){status.textContent='Login Google belum siap. Periksa konfigurasi server dan koneksi.';}
+})();
+</script>
+
+<div id="loadingScreen" aria-hidden="true"><div class="loadingBg"></div><div class="loadingPanel"><div class="loadingClock" id="loadingClock">🕐</div><div class="loadingTitle">MEMUAT DESA HARAPAN...</div><div class="loadingSub" id="loadingSub">Menyiapkan kebun, karakter, dan perjalananmu...</div><div class="loadingBar"><div class="loadingFill" id="loadingFill"></div></div><div class="loadingHint" id="loadingHint">Mohon tunggu sebentar...</div></div></div>
+</body>
+</html>
